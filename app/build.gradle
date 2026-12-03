@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+}
+
+// GitHub Actions에서 빌드하면 실행 번호가 버전 코드가 된다. 새 빌드를 기존 앱 위에 덮어 설치할 수 있다.
+def runNumber = System.getenv('GITHUB_RUN_NUMBER')
+
+android {
+    namespace 'com.healthlog.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.healthlog.app'
+        minSdk 29
+        targetSdk 34
+        versionCode runNumber ? runNumber.toInteger() : 1
+        versionName '0.1.' + (runNumber ?: '0')
+    }
+
+    // 항상 같은 키로 서명해야 업데이트할 때 기록이 유지된다. 키 파일은 app/debug.keystore.
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
